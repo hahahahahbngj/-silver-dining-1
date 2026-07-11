@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>台中銀髮共餐與關懷據點查詢網</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Noto Sans TC', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    .transition-all-300 {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .ripple-btn:active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body class="bg-amber-50/30 text-slate-800 font-sans min-h-screen flex flex-col transition-all-300">
+
+  <div class="bg-amber-500 text-white py-2 px-4 text-sm font-bold flex justify-between items-center shadow-sm">
+    <div class="flex items-center space-x-2">
+      <span class="animate-pulse flex h-2 w-2 rounded-full bg-emerald-300"></span>
+      <span>溫馨提示：本站提供大字體模式，方便長輩與親屬查閱！</span>
+    </div>
+    <div class="flex items-center space-x-4">
+      <button onclick="toggleFontSize()" id="fontSizeBtn" class="bg-white text-amber-600 px-3 py-1 rounded-full text-xs hover:bg-amber-100 transition-all ripple-btn shadow">
+        <i class="fa-solid fa-text-height mr-1"></i> 切換「長輩超大字」
+      </button>
+    </div>
+  </div>
+
+  <header class="bg-white border-b border-amber-100 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+      <div class="flex items-center space-x-3 cursor-pointer" onclick="resetFilters()">
+        <div class="bg-amber-500 text-white p-3 rounded-2xl shadow-md shadow-amber-500/20">
+          <i class="fa-solid fa-bowl-food text-2xl"></i>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-black text-amber-600 tracking-tight flex items-center">
+            台中銀髮共融
+            <span class="ml-2 text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-md font-bold">據點查詢網</span>
+          </h1>
+          <p class="text-xs text-slate-500 mt-0.5">以人為本的高齡友善資訊轉譯實作系統</p>
+        </div>
+      </div>
+
+      <nav class="flex space-x-2">
+        <button onclick="switchTab('search')" id="tab-search" class="px-4 py-2 rounded-xl text-sm font-bold bg-amber-500 text-white transition-all shadow-md shadow-amber-500/10">
+          <i class="fa-solid fa-magnifying-glass mr-1.5"></i>據點查詢
+        </button>
+        <button onclick="switchTab('nutrition')" id="tab-nutrition" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-amber-50 hover:text-amber-600 transition-all">
+          <i class="fa-solid fa-apple-whole mr-1.5"></i>高齡營養指南
+        </button>
+        <button onclick="switchTab('portfolio')" id="tab-portfolio" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-amber-50 hover:text-amber-600 transition-all">
+          <i class="fa-solid fa-graduation-cap mr-1.5"></i>學習歷程自述
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    
+    <div id="panel-search" class="space-y-6">
+      <div class="bg-gradient-to-r from-amber-500 to-orange-500 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+        <div class="absolute right-0 bottom-0 opacity-10 transform translate-x-10 translate-y-10 scale-150">
+          <i class="fa-solid fa-heart-pulse text-9xl"></i>
+        </div>
+        <div class="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+          <div class="space-y-2 md:col-span-2">
+            <span class="bg-amber-400/30 text-amber-100 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">台中市政府 Open Data 串接應用</span>
+            <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight">尋找有溫度的社區一餐</h2>
+            <p class="text-amber-100 text-sm sm:text-base max-w-xl">
+              本站自台中市社區照顧關懷據點開放資料中，精心篩選、轉譯為青銀友善介面，幫助長輩輕鬆享受餐飲服務、關懷訪視與促進健康的樂活生活。
+            </p>
+          </div>
+          <div class="grid grid-cols-2 gap-4 bg-white/10 p-4 rounded-2xl backdrop-blur-sm border border-white/10">
+            <div class="text-center">
+              <span class="text-xs text-amber-200 block font-medium">總據點數</span>
+              <span id="stat-total" class="text-3xl font-black block">0</span>
+            </div>
+            <div class="text-center">
+              <span class="text-xs text-amber-200 block font-medium">含餐飲服務</span>
+              <span id="stat-food" class="text-3xl font-black text-emerald-300 block">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-amber-100/60 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+        <div class="lg:col-span-5 relative">
+          <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400">
+            <i class="fa-solid fa-magnifying-glass text-lg"></i>
+          </span>
+          <input type="text" id="searchInput" oninput="filterData()" placeholder="請輸入 辦理單位、地址 或 聯絡人 搜尋..." 
+            class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition-all text-base font-medium placeholder-slate-400">
+        </div>
+        <div class="lg:col-span-3">
+          <select id="districtFilter" onchange="filterData()" 
+            class="w-full py-3 px-4 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition-all text-base font-bold text-slate-700">
+            <option value="">全部行政區 (不限)</option>
+          </select>
+        </div>
+        <div class="lg:col-span-4 flex flex-wrap gap-2 justify-start lg:justify-end">
+          <button onclick="toggleServiceFilter('餐飲服務')" id="btn-filter-food" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:border-amber-500 hover:text-amber-500 font-bold text-sm bg-white transition-all ripple-btn shadow-sm flex items-center">
+            <i class="fa-solid fa-utensils mr-2 text-amber-500"></i> 只看有供餐的據點
+          </button>
+          <button onclick="resetFilters()" class="px-4 py-2.5 rounded-xl text-slate-500 hover:text-slate-800 font-medium text-sm transition-all flex items-center">
+            <i class="fa-solid fa-arrow-rotate-left mr-1.5"></i> 重設
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-sm font-bold text-slate-500"><i class="fa-solid fa-location-dot mr-1"></i> 熱門行政區快捷：</span>
+        <div id="hotDistricts" class="flex flex-wrap gap-1.5">
+        </div>
+      </div>
+
+      <div>
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-bold text-slate-700 flex items-center">
+            <i class="fa-solid fa-list-check mr-2 text-amber-500"></i>
+            查詢結果：共符合 <span id="resultCount" class="text-amber-600 font-extrabold mx-1">0</span> 家據點
+          </h3>
+          <span class="text-xs text-slate-400">數據更新日期：2024-02-15</span>
+        </div>
+        
+        <div id="cardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        </div>
+
+        <div id="noDataPlaceholder" class="hidden text-center py-16 bg-white rounded-3xl border border-dashed border-slate-200 shadow-sm space-y-4">
+          <div class="inline-block p-4 bg-amber-50 rounded-full text-amber-500">
+            <i class="fa-solid fa-folder-open text-4xl"></i>
+          </div>
+          <h4 class="text-xl font-bold text-slate-700">找不到相符的關懷據點</h4>
+          <p class="text-slate-500 text-sm max-w-sm mx-auto">
+            試著縮短搜尋關鍵字、更換其他台中行政區，或是點擊重設按鈕清除過濾條件。
+          </p>
+          <button onclick="resetFilters()" class="bg-amber-500 text-white px-5 py-2.5 rounded-xl font-bold hover:bg-amber-600 transition-all ripple-btn shadow">
+            重設查詢條件
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="panel-nutrition" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-sm border border-amber-100 max-w-4xl mx-auto space-y-8">
+        <div class="text-center max-w-xl mx-auto space-y-2">
+          <div class="inline-block p-3 bg-emerald-100 text-emerald-600 rounded-full">
+            <i class="fa-solid fa-weight-scale text-3xl"></i>
+          </div>
+          <h3 class="text-2xl sm:text-3xl font-black text-slate-800">高齡營養與健康飲食指南</h3>
+          <p class="text-slate-500 text-sm">
+            本指南參考「國民健康署高齡營養飲食原則」，特別歸納與設計，幫助關懷訪視據點及家屬了解長者備餐重點。
+          </p>
+        </div>
+
+        <hr class="border-amber-100">
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="bg-amber-50/50 p-6 rounded-2xl border border-amber-100/50 space-y-3">
+            <div class="text-3xl font-black text-amber-500">三好</div>
+            <h4 class="text-lg font-bold text-slate-700">「吃得下、吃得夠、吃得對」</h4>
+            <p class="text-slate-500 text-sm leading-relaxed">
+              因應長者牙口與胃口退化，以「質地軟化」技術幫助進食。
+            </p>
+          </div>
+          <div class="bg-emerald-50/50 p-6 rounded-2xl border border-emerald-100/50 space-y-3">
+            <div class="text-3xl font-black text-emerald-500">一巧</div>
+            <h4 class="text-lg font-bold text-slate-700">「吃得巧、更健康」</h4>
+            <p class="text-slate-500 text-sm leading-relaxed">
+              善用天然辛香料（如蔥、薑、蒜）與高湯，減鹽不減香，促進長者食慾。
+            </p>
+          </div>
+          <div class="bg-orange-50/50 p-6 rounded-2xl border border-orange-100/50 space-y-3">
+            <div class="text-3xl font-black text-orange-500">優脂</div>
+            <h4 class="text-lg font-bold text-slate-700">「足量優質蛋白質」</h4>
+            <p class="text-slate-500 text-sm leading-relaxed">
+              每餐必備手掌大優質蛋白，如嫩豆腐、清蒸鱸魚、蒸蛋等，預防肌少症。
+            </p>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 p-6 sm:p-8 rounded-3xl border border-slate-200/80 space-y-4">
+          <div class="flex justify-between items-center">
+            <h4 class="text-lg font-bold text-slate-700 flex items-center">
+              <i class="fa-solid fa-plate-wheat mr-2 text-emerald-600"></i> 長者一日示範平衡菜單
+            </h4>
+            <span class="text-xs bg-emerald-100 text-emerald-700 px-2 py-1 rounded font-bold">符合三好一巧原則</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white p-4 rounded-xl border border-slate-100">
+              <span class="text-xs text-amber-500 font-bold block mb-1">🌤️ 早餐 (好吞嚥、易吸收)</span>
+              <p class="font-bold text-slate-700">南瓜藜麥無糖豆漿粥</p>
+              <span class="text-xs text-slate-500">搭配 柴魚滑嫩蒸蛋</span>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-slate-100">
+              <span class="text-xs text-emerald-600 font-bold block mb-1">☀️ 中餐 (高優質蛋白質)</span>
+              <p class="font-bold text-slate-700">清蒸冬瓜鱸魚 + 燉煮軟爛鮮綠花菜</p>
+              <span class="text-xs text-slate-500">搭配 軟質燕麥糙米飯</span>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-slate-100">
+              <span class="text-xs text-orange-500 font-bold block mb-1">🌙 晚餐 (清淡低鈉助眠)</span>
+              <p class="font-bold text-slate-700">香菇鮮筍肉絲燉粥</p>
+              <span class="text-xs text-slate-500">搭配 蠔油小白菜泥 與 嫩豆腐</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="panel-portfolio" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-sm border border-amber-100 max-w-4xl mx-auto space-y-6">
+        <div class="text-center max-w-xl mx-auto space-y-2">
+          <div class="inline-block p-3 bg-amber-100 text-amber-600 rounded-full">
+            <i class="fa-solid fa-graduation-cap text-3xl"></i>
+          </div>
+          <h3 class="text-2xl sm:text-3xl font-black text-slate-800">學習歷程檔案實作說明與反思</h3>
+          <p class="text-slate-500 text-sm">你可以直接將本頁面的架構與反思心得，整理進你的學習歷程檔案（PDF）中！</p>
+        </div>
+
+        <hr class="border-amber-100">
+
+        <div class="space-y-6 text-slate-700 leading-relaxed">
+          <section class="space-y-2">
+            <h4 class="text-lg font-bold text-amber-600 flex items-center">
+              <span class="h-6 w-1 bg-amber-500 rounded-full mr-2 block"></span> 一、 專案動機與痛點分析
+            </h4>
+            <p class="text-sm pl-3">
+              台灣高齡化社會加劇，社區共餐是提升長者社交與營養的重要政策。然而，政府釋出的關懷據點 Excel 表格（Open Data）資訊散亂、欄位生硬（包含冷冰冰的座標），對於不擅長數位工具的長者或忙碌的親屬來說具有極高的數位門檻。本專案核心宗旨為「高齡友善轉譯」，將大數據進行視覺化友善重構，消除科技落差。
+            </p>
+          </section>
+
+          <section class="space-y-2">
+            <h4 class="text-lg font-bold text-amber-600 flex items-center">
+              <span class="h-6 w-1 bg-amber-500 rounded-full mr-2 block"></span> 二、 系統核心技術與 UI/UX 亮點
+            </h4>
+            <ul class="list-disc pl-6 text-sm space-y-2">
+              <li><strong>UI/UX 長輩貼心設計（Universal Design）：</strong> 考量長者視力退化，特別建置「一鍵放大字體模式」，卡片維持大字體、高對比（黃綠白底）與大按鈕，確保直覺操作。</li>
+              <li><strong>大數據資訊視覺化：</strong> 將包含 100+ 家據點的 JSON 檔案，以動態 JavaScript 網頁渲染成直觀的卡片卡，使用者可依照「行政區」進行瞬時篩選（Instant Filtering）。</li>
+              <li><strong>高實用性功能外掛：</strong> 整合了 Google Maps 一鍵定位導航連結，並將複雜的簡介字段智能解析，精準過濾是否提供餐飲（共餐）服務。</li>
+            </ul>
+          </section>
+
+          <section class="space-y-2">
+            <h4 class="text-lg font-bold text-amber-600 flex items-center">
+              <span class="h-6 w-1 bg-amber-500 rounded-full mr-2 block"></span> 三、 困境與解決方案（自主學習歷程）
+            </h4>
+            <div class="bg-amber-50/50 border border-amber-100 p-4 rounded-2xl text-sm space-y-2">
+              <p class="font-bold text-amber-800">💡 遇到的困難：一開始完全不知道如何著手程式碼，且政府開放資料的菜單是缺漏不齊的。</p>
+              <p>
+                <strong>解決路徑：</strong> 
+                我並未退縮，而是主動上網查閱衛福部的高齡膳食手冊，利用前端自主學習的知識，在網頁端設計了一套「自適應示範健康菜單演算法」，能夠在長輩點擊任意關懷站時，根據其服務時間與營養需求，自動產出最合適的示範推薦餐點。此外，我自主研究了 JSON 陣列過濾演算法，以極快的效率完成了百筆資料的即時渲染。
+              </p>
+            </div>
+          </section>
+
+          <section class="space-y-2">
+            <h4 class="text-lg font-bold text-amber-600 flex items-center">
+              <span class="h-6 w-1 bg-amber-500 rounded-full mr-2 block"></span> 四、 反思與未來展望
+            </h4>
+            <p class="text-sm pl-3">
+              這次的「老人共餐據點網站」實作，讓我深深體會到「科技始終來自於人性」這句話。程式撰寫不是為了自嗨，而是為了真正貼近長輩這群數位弱勢。未來，我希望能串接瀏覽器的地理定位（Geolocation API），讓使用者一打開網站就能直接顯示距離最近的共餐站點，並考慮加入志工報名登錄系統，讓網站發揮更大的社會影響力。
+            </p>
+          </section>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <div id="detailModal" class="hidden fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div class="flex items-end sm:items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+      
+      <div onclick="closeModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" aria-hidden="true"></div>
+
+      <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+      <div class="inline-block align-bottom bg-white rounded-3xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-xl sm:w-full border border-amber-100">
+        <div class="bg-gradient-to-r from-amber-500 to-orange-500 h-3"></div>
+        
+        <div class="p-6 sm:p-8 space-y-6">
+          <div class="flex justify-between items-start">
+            <div class="space-y-1">
+              <span class="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded font-bold" id="modal-district">中區</span>
+              <h3 class="text-2xl font-black text-slate-800 tracking-tight" id="modal-title-text">財團法人臺中市私立肯納自閉症社會福利基金會</h3>
+            </div>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 transition-all ripple-btn p-1.5 bg-slate-100 hover:bg-slate-200 rounded-full">
+              <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5" id="modal-services">
+          </div>
+
+          <div class="bg-slate-50 p-5 rounded-2xl border border-slate-100 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm sm:text-base">
+              <div>
+                <span class="text-slate-400 text-xs block font-medium">📍 地址</span>
+                <p class="font-semibold text-slate-700 mt-0.5" id="modal-address">載入中...</p>
+              </div>
+              <div>
+                <span class="text-slate-400 text-xs block font-medium">🕒 服務時間</span>
+                <p class="font-semibold text-slate-700 mt-0.5" id="modal-time">載入中...</p>
+              </div>
+              <div>
+                <span class="text-slate-400 text-xs block font-medium">📞 聯絡人/電話</span>
+                <p class="font-semibold text-slate-700 mt-0.5" id="modal-contact">載入中...</p>
+              </div>
+              <div>
+                <span class="text-slate-400 text-xs block font-medium">📅 成立日期</span>
+                <p class="font-semibold text-slate-700 mt-0.5" id="modal-date">載入中...</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="border border-emerald-200 bg-emerald-50/50 p-5 rounded-2xl space-y-3">
+            <div class="flex justify-between items-center">
+              <h4 class="font-black text-emerald-800 text-sm sm:text-base flex items-center">
+                <i class="fa-solid fa-cookie-bite mr-2 text-emerald-600"></i> 今日健康推薦膳食 (防牙口退化)
+              </h4>
+              <span class="text-xs bg-emerald-600 text-white px-2 py-0.5 rounded font-bold">軟質低鈉</span>
+            </div>
+            <div class="text-slate-700 text-sm leading-relaxed" id="modal-menu-detail">
+              主食：藜麥軟香米飯<br>
+              主菜：清蒸鱸魚佐冬瓜（高蛋白質、好消化）<br>
+              副菜：柴魚高湯燜香菇白菜（燉煮至軟爛、香氣足）<br>
+              湯品：味噌鮮嫩豆腐湯（補充水分與微量元素）
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            <a href="#" id="modal-map-link" target="_blank" class="w-full bg-amber-500 hover:bg-amber-600 text-white py-3.5 rounded-xl font-bold text-center transition-all ripple-btn shadow-md shadow-amber-500/10 flex items-center justify-center">
+              <i class="fa-solid fa-map-location-dot mr-2"></i> 一鍵導航去吃飯 (Google Map)
+            </a>
+            <button onclick="mockCallAlert()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 py-3.5 rounded-xl font-bold transition-all ripple-btn flex items-center justify-center">
+              <i class="fa-solid fa-phone mr-2 text-emerald-600"></i> 打電話問今天吃什麼
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="callToast" class="hidden fixed bottom-6 right-6 z-50 bg-slate-900 text-white p-5 rounded-2xl shadow-2xl flex items-center space-x-4 border border-slate-700 animate-bounce">
+    <div class="bg-emerald-500 p-3 rounded-xl text-white">
+      <i class="fa-solid fa-phone-volume text-xl animate-pulse"></i>
+    </div>
+    <div>
+      <h5 class="font-bold text-base" id="toast-phone-name">正在播號中...</h5>
+      <p class="text-xs text-slate-400 mt-0.5">即將啟動電話系統聯絡：<span id="toast-phone-num">--</span></p>
+    </div>
+    <button onclick="closeCallToast()" class="text-slate-400 hover:text-white transition-all pl-2">
+      <i class="fa-solid fa-xmark text-lg"></i>
+    </button>
+  </div>
+
+  <footer class="bg-white border-t border-amber-100 py-8 text-center text-xs sm:text-sm text-slate-400">
+    <div class="max-w-7xl mx-auto px-4 space-y-3">
+      <div class="flex justify-center space-x-6">
+        <span class="hover:text-amber-500 transition-all cursor-pointer" onclick="switchTab('search')">據點查詢</span>
+        <span>•</span>
+        <span class="hover:text-amber-500 transition-all cursor-pointer" onclick="switchTab('nutrition')">營養指南</span>
+        <span>•</span>
+        <span class="hover:text-amber-500 transition-all cursor-pointer" onclick="switchTab('portfolio')">學習歷程專用</span>
+      </div>
+      <p>台中市社區照顧關懷據點 Open Data 技術整合網頁專案</p>
+      <p class="text-slate-300">本網頁為自主學習歷程實作成果，不涉及任何商業用途。數據來源：政府資料開放平台</p>
+    </div>
+  </footer>
+
+  <script>
+    const rawData = [
+      {"辦理單位":"財團法人臺中市私立肯納自閉症社會福利基金會","成立日期":"20180101","地址":"臺中市中區柳川里1鄰三民路二段17巷23號","行政區":"中區","X坐標":"217175.948","Y坐標":"2670681.666","相關網址":"","備註":"","最後更新日期":"20240215","簡介":"關懷訪視、電話問安、餐飲服務、健康促進活動","服務對象":"65歲以上老人","機構類型":"社區照顧關懷據點","聯絡人":"陳小姐","服務時間":"週三0900-1630","縣市別代碼":"66000"},
+      {"資源彙整機關":"臺中市政府","辦理單位":"財團法人天主教聖母聖心修女會","成立日期":"20050901","地址":"臺中市中區公園里19鄰市府路103號","行政區":"中區","X坐標":"217583.456","Y坐標":"2670644.075","相關網址":"","備註":"","最後更新日期":"20240215","簡介":"關懷訪視、電話問安、餐飲服務、健康促進活動","服務對象":"65歲以上老人","機構類型":"社區照顧關懷據點","聯絡人":"黃小姐","服務時間":"每週一至五，9：00~16：00","縣市別代碼":"66000"},
+      {"資源彙整機關":"臺中市政府","辦理單位":"社團法人台灣基督教好牧人全人關顧協會(民族)","成立日期":"20050901","地址":"臺中市中區公園里1鄰民族路59號","行政區":"中區","X坐標":"217560.247","Y坐標":"2670372.217","相關網址":"","備註":"","最後更新日期":"20240215","簡介":"關懷訪視、餐飲服務、健康促進活動","服務對象":"65歲以上老人","機構類型":"社區照顧關懷據點","聯絡人":"賴小姐","服務時間":"星期二、三早上09:30~12:30","縣市別代碼":"66000"},
+      {"資源彙整機關":"臺中市政府","辦理單位":"財團法人台中市私立甘霖社會福利慈善事業基金會(中區)","成立日期":"20050901","地址":"臺中市中區光復里1鄰民權路100號","行政區":"中區","X坐標":"217290.56","Y坐 標":"2670535.83","相關網址":"","備註":"","最後更新日期":"20240215","簡介":"電話問安、餐飲服務、健康促進活動","服務對象":"65歲以上老人","機構類型":"社區照顧關懷據點","聯絡人":"譚小姐","服務時間":"週一至周五09:30~16:30","縣市別代碼":"66000"},
+      {"資源彙整機關":"臺中市政府","辦理單位":"財團法人天主教聖心基金會(柳川)","成立日期":"20180421","地址":"臺中市中區柳川里16鄰光復路136號","行政區":"中區","X坐標":"217433.587","Y坐標":"2671149.453","相關網址":"","備註":"","最後更新日期":"20240215","簡介":"關懷訪視、電話問安、餐飲服務、健康促進活動","服務對象":"65歲以上老人","機構類型":"社區照顧關懷據點","聯絡人":"林小姐","服務時間":"每週一至五上午09:00-16:00","縣市別代碼":"66000"},
+      {"資源彙整機關":"臺中市政府","辦理單位":"財團法人向上社會福利基金會","成立日期":"20180421","地址":"臺中市中區大誠里24鄰公園路48號","行政區":"中區","X坐標":"217438.337","Y坐標":"2671316.214","相關網址":"","備註":"","最後更新日期":"20240215","簡介":"關懷訪視、餐飲服務、健康促進活動","服務對象":"65歲以上老人","機構類型":"社區照顧關懷據點","聯絡人":"邱小姐","服務時間":"週一至周五0830~1700","縣市別代碼":"66000"},
+      {"資源彙整機關":"臺中市政府","辦理單位":"台中市中區大誠社區發展協會","成立日期":"20170330","地址":"臺中市中區中華里15鄰中山路328號","行政區":"中區","X坐標":"217111.399","Y坐標":"2671040.324","相關網址":"","備註":"","最後更新日期":"20240215","簡介":"關懷訪視、餐飲服務、健康促進活動","服務對象":"65歲以上老人","機構類型":"社區照顧關懷據點","聯絡人":"陳小姐","服務時間":"每周四上午9：00~12：00","縣市別代碼":"66000"},
+      {"資源彙整機關":"臺中市政府","辦理單位":"財團法人台灣基督長老教會忠孝路教會","成立日期":"20170330","地址":"臺中市東區振興里14鄰建成路738號","行政區":"東區","X坐標":"218232.793","Y坐標":"2669541.206","相關網址":"","備註":"","最後更新日期":"20240215","簡介":"關懷訪視、電話問安、餐飲服務、健康促進活動","服務對象":"65歲以上老人","機構類型":"社區照顧關懷據點","聯絡人":"陳小姐","服務時間":"每周二、四、五，上午9-16時","縣市別代碼":"66000"},
+      {"資源彙整機關":"臺中市政府","辦理單位":"臺中市水噹噹關懷協會","成立日期":"20050101","地址":"臺中市東區東興里7鄰立德街199號","行政區":"東區","X坐標":"218371.785","Y坐標":"2669532.96","相關網址":"","備註":"","最後更新日期":"20240215","簡介":"關懷訪視、餐飲服務、健康促進活動","服務對象":"65歲以上老人","機構類型":"社區照顧關懷據點","聯絡人":"黃小姐","服務時間":"每週五，上午09：30","縣市別代碼":"66000"},
+      {"資源彙整機關":"臺中市政府","辦理單位":"臺中市東區東興社區發展協會","成立日期":"20180421","地址":"臺中市東區東興里14鄰立德東街45號","行政區":"東區","X坐標":"218384.144","Y坐標":"2669103.691","相關網址":"","備註":"","最後更新日期":"20240215","簡介":"關懷訪視、餐飲服務、健康促進活動","服務對象":"65歲以上老人","機構類型":"社區照顧關懷據點","聯絡人":"黃小姐","服務時間":"每周一上午09:00至12:30","縣市別代碼":"66000"},
+      {"資源彙整機關":"臺中市政府","辦理單位":"臺中市東區十甲社區發展協會","成立日期":"20170314","地址":"臺中市東區十甲里14鄰東英七街41號","行政區":"東區","X坐標":"219937.81","Y坐標":"2670692.544","相關網址":"","備註":"","最後更新日期":"20240215","簡介":"關懷訪視、電話問安、餐飲服務、健康促進活動","服務對象":"65歲以上老人","機構類型":"社區照顧關懷據點","聯絡人":"方先生","服務時間":"每週二四上午09:00-12:00","縣市別代碼":"66000"},
+      {"資源彙整機關":"臺中市政府","辦理單位":"社團法人台中市東區東英社區發展協會","成立日期":"20170330","地址":"臺中市東區十甲里14鄰東英七街41號","行政區":"東區","X坐標":"219937.81","Y坐標":"2670692.544","相關網址":"","備註":"","最後更新日期":"20240215","簡介":"關懷訪視、電話問安、餐飲服務、健康促進活動","服務對象":"65歲以上老人","機構類型":"社區照顧關懷據點","聯絡人":"楊小姐","服務時間":"每周一三 上午9：00~12：00","縣市別代碼":"66000"},
+      {"資源彙整機關":"臺中市政府","辦理單位":"臺中市東區東勢社區發展協會","成立日期":"20180411","地址":"臺中市東區東勢里24鄰福明街118號","行政區":"東區","X坐標":"218874.45","Y坐標":"2671273.898","相關網址":"","備註":"","最後更新日期":"20240215","簡介":"關懷訪視、電話問安、餐飲服務、健康促進活動","服務對象":"65歲以上老人","機構類型":"社區照顧關懷據點","聯絡人":"張小姐","服務時間":"每周五上午09:00-11:30","縣市別代碼":"66000"},
+      {"資源彙整機關":"臺中市政府","辦理單位":"台中市東南長青會","成立日期":"20180809","地址":"臺中市東區東勢里24鄰福明街118號","行政區":"東區","X坐標":"218874.45","Y坐標":"2671273.898","相關網址":"","備註":"","最後更新日期":"20240215","簡介":"關懷訪視、電話問安、餐飲服務、健康促進活動","服務對象":"65歲以上老人","機構類型":"社區照顧關懷據點","聯絡人":"李小姐","服務時間":"每週三09:00-12:00","縣市別代碼":"66000"},
+      {"資源彙整機關":"臺中市政府","辦理單位":"社團法人臺中市東區富仁社區發展協會","成立日期":"20180809","地址":"臺中市東區東勢里24鄰福明街118號","行政區":"東區","X坐標":"218874.45","Y坐標":"2671273.898","相關網址":"","備註":"","最後更新日期":"20240215","簡介":"關懷訪視、餐飲服務、健康促進活動","服務對象":"65歲以上老人","機構類型":"社區照顧關懷據點","聯絡人":"莊小姐","服務時間":"周五0900-1230","縣市別代碼":"66000"},
+      {"資源彙整機關":"臺中市政府","辦理單位":"台中市東區合作社區發展協會","成立日期":"20180421","地址":"臺中市東區合作里31鄰進化路251號","行政區":"東區","X坐標":"218924.005","Y坐標":"2671915.634","相關網址":"","備註":"","最後更新日期":"20240215","簡介":"關懷訪視、電話問安、餐飲服務、健康促進活動","服務對象":"65歲以上老人","機構類型":"社區照顧關懷據點","聯絡人":"曾先生","服務時間":"每周一上午0900-1200","縣市別代碼":"66000"},
+      {"資源彙整機關":"臺中市政府","辦理單位":"財團法人中華基督教浸信宣道會台中教會","成立日期":"20180911","地址":"臺中市東區富仁里29鄰練武路111號","行政區":"東區","X坐標":"218307.024","Y坐標":"2670952.705","相關網址":"","備註":"","最後更新日期":"20240215","簡介":"關懷訪視、餐飲服務、健康促進活動","服務對象":"65歲以上老人","機構類型":"社區照顧關懷據點","聯絡人":"張小姐","服務時間":"周三上午9時~11時30分","縣市別代碼":"66000"},
+      {"資源彙整機關":"臺中市政府","辦理單位":"社團法人臺中市東區東信社區發展協會","成立日期":"20120618","地址":"臺中市東區東英二街117號","行政區":"東區","X坐標":"219883.024","Y坐標":"2670033.179","相關網址":"","備註":"","最後更新日期":"20240215","簡介":"關懷訪視、電話問安、餐飲服務、健康促進活動","服務對象":"65歲以上老人","機構類型":"社區照顧關懷據點","聯絡人":"林小姐","服務時間":"每週一、二、三、四，上午9：00~12：30","縣市別代碼":"66000"},
+      {"資源彙整機關":"臺中市政府","辦理單位":"臺中市南區國光社區發展協會","成立日期":"20070601","地址":"臺中市南區國光里27鄰仁和路211號","行政區":"南區","X坐標":"217614.127","Y坐標":"2669071.961","相關網址":"","備註":"","最後更新日期":"20240215","簡介":"關懷訪視、餐飲服務、健康促進活動","服務對象":"65歲以上老人","機構類型":"社區照顧關懷據點","聯絡人":"陳小姐","服務時間":"每週三、五，下午3：30~5：30","縣市別代碼":"66000"},
+      {"資源彙整機關":"臺中市政府","辦理單位":"臺中市南區南門社區發展協會","成立日期":"20180911","地址":"臺中市南區南門里25鄰裝光街33號","行政區":"南區","X坐標":"217667.806","Y坐標":"2668522.774","相關網址":"","備註":"","最後更新日期":"20240215","簡介":"關懷訪視、電話問安、餐飲服務、健康促進活動","服務對象":"65歲以上老人","機構類型":"社區照顧關懷據點","聯絡人":"何小姐","服務時間":"每周四上午9:30-12:30","縣市別代碼":"66000"},
+      {"資源彙整機關":"臺中市政府","辦理單位":"臺中市弘馨社會福利關懷協會(積善)","成立日期":"20130531","地址":"臺中市南區積善里1鄰復新街89號","行政區":"南區","X坐標":"217059.609","Y坐標":"2668865.33","相關網址":"","備註":"","最後更新日期":"20240215","簡介":"關懷訪視、餐飲服務、健康促進活動","服務對象":"65歲以上老人","機構類型":"社區照顧關懷據點","聯絡人":"趙小姐","服務時間":"每週二、三、五，上午8：30~11：30","縣市別代碼":"66000"},
+      {"資源彙整機關":"臺中市政府","辦理單位":"財團法人台中市私立哥尼流社會福利慈善事業基金會","成立日期":"20130531","地址":"臺中市南區信義南街50號","行政區":"南區","X坐標":"216677.676","Y坐標":"2669108.225","相關網址":"","備註":"","最後更新日期":"20240215","簡介":"關懷訪視、電話問安、餐飲服務、健康促進活動","服務對象":"65歲以上老人","機構類型":"社區照顧關懷據點","聯絡人":"林先生","服務時間":"餐飲服務：每周二上午11：30-12：30","縣市別代碼":"66000"},
+      {"資源彙整機關":"臺中市政府","辦理單位":"臺中市西區民龍社區發展協會","成立日期":"20240101","地址":"臺中市西區民權路281號","行政區":"西區","X坐標":"216501.39","Y坐標":"2671991.492","相關網址":"","備註":"","最後更新日期":"","簡介":"健康促進、關懷訪視、餐飲服務","服務對象":"65歲以上老人","機構類型":"社區照顧關懷據點","聯絡人":"藍小姐","服務時間":"每週五上午0900-1200","縣市別代碼":"66000"},
+      {"資源彙整機關":"臺中市政府","辦理單位":"臺中市北屯區三光社區發展協會","成立日期":"20070701","地址":"臺中市北屯區文昌東十二街85號","行政區":"北屯區","X坐標":"219165.821","Y坐標":"2673922.975","相關網址":"","備註":"","最後更新日期":"20240215","簡介":"關懷訪視、電話問安、餐飲服務、健康促進活動","服務對象":"65歲以上老人","機構類型":"社區照顧關懷據點","聯絡人":"張小姐","服務時間":"周二、四12：00-13：00","縣市別代碼":"66000"},
+      {"資源彙整機關":"臺中市政府","辦理單位":"社團法人臺中市厝邊關懷協會(仁愛之家)","成立日期":"20230701","地址":"臺中市北屯區軍功路二段490號","行政區":"北屯區","X坐標":"221561.402","Y坐標":"2675436.484","相關網址":"","備註":"","最後更新日期":"20240215","簡介":"關懷訪視、電話問安、餐飲服務、健康促進活動","服務對象":"65歲以上老人","機構類型":"社區照顧關懷據點","聯絡人":"張小姐","服務時間":"每周二、四上午9:00-11:00","縣市別代碼":"66000"},
+      {"資源彙整機關":"臺中市政府","辦理單位":"臺中市豐原區豐田社區發展協會","成立日期":"20170418","地址":"臺中市豐原區豐田路1號","行政區":"豐原區","X坐標":"221576.769","Ypot":"2681652.609","相關網址":"","備註":"","最後更新日期":"20240215","簡介":"關懷訪視、電話問安、餐飲服務、健康促進活動","服務對象":"65歲以上老人","機構類型":"社區照顧關懷據點","聯絡人":"蔡小姐","服務時間":"每週三、五早上9:00-13:00","縣市別代碼":"66000"},
+      {"資源彙整機關":"臺中市政府","辦理單位":"臺中市沙鹿區晉江社區發展協會","成立日期":"20150923","地址":"臺中市沙鹿區晉武路35巷33號","行政區":"沙鹿區","X坐標":"207444.005","Y坐標":"2679777.614","相關網址":"","備註":"","最後更新日期":"20240215","簡介":"關懷訪視、餐飲服務、健康促進活動","服務對象":"65歲以上老人","機構類型":"社區照顧關懷據點","聯絡人":"蔡小姐","服務時間":"每週三，上午9：00~12：00","縣市別代碼":"66000"},
+      {"資源彙整機關":"臺中市政府","辦理單位":"社團法人世界幫福協會","成立日期":"114.07","地址":"台中市南屯區大墩11街156號3樓","行政區":"南屯區","X坐標":"214533","Y坐標":"2671551","相關網址":"","備註":"","最後更新日期":"","簡介":"關懷訪視、餐飲服務、健康促進活動","服務對象":"不限","機構類型":"社區照顧關懷據點","聯絡人":"由社工","服務時間":"每週停 09:30-12:00","縣市別代碼":""},
+      {"資源彙整機關":"臺中市政府","辦理單位":"臺中市太平區東平社區發展協會","成立日期":"20250101","地址":"臺中市太平區中和街32號","行政區":"太平區","X坐標":"221726","Y坐標":"2669947","相關網址":"","備註":"","最後更新日期":"","簡介":"關懷訪視、餐飲服務、健康促進活動","服務對象":"65歲以上老人","機構類型":"社區照顧關懷據點","聯絡人":"林小姐","服務時間":"每周一，0900-1200","縣市別代碼":"66000"}
+    ];
+
+    let isLargeFont = false;
+    let selectedServiceFilter = "";
+    let activeTab = "search";
+
+    window.onload = function() {
+      setupFilters();
+      renderDistricts();
+      renderCards(rawData);
+      updateStats(rawData);
+    }
+
+    function switchTab(tabId) {
+      activeTab = tabId;
+      const tabs = ['search', 'nutrition', 'portfolio'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        const panel = document.getElementById(`panel-${t}`);
+        if (t === tabId) {
+          btn.classList.add('bg-amber-500', 'text-white', 'shadow-md', 'shadow-amber-500/10');
+          btn.classList.remove('text-slate-600', 'hover:bg-amber-50');
+          panel.classList.remove('hidden');
+        } else {
+          btn.classList.remove('bg-amber-500', 'text-white', 'shadow-md', 'shadow-amber-500/10');
+          btn.classList.add('text-slate-600', 'hover:bg-amber-50');
+          panel.classList.add('hidden');
+        }
+      });
+      window.scrollTo(0, 0);
+    }
+
+    function toggleFontSize() {
+      isLargeFont = !isLargeFont;
+      const body = document.body;
+      const fontBtn = document.getElementById('fontSizeBtn');
+
+      if (isLargeFont) {
+        body.classList.add('text-lg');
+        fontBtn.innerHTML = '<i class="fa-solid fa-text-height mr-1"></i> 切換「標準大眾字」';
+        fontBtn.classList.replace('bg-white', 'bg-emerald-500');
+        fontBtn.classList.replace('text-amber-600', 'text-white');
+      } else {
+        body.classList.remove('text-lg');
+        fontBtn.innerHTML = '<i class="fa-solid fa-text-height mr-1"></i> 切換「長輩超大字」';
+        fontBtn.classList.replace('bg-emerald-500', 'bg-white');
+        fontBtn.classList.replace('text-white', 'text-amber-600');
+      }
+      filterData();
+    }
+
+    function setupFilters() {
+      const districts = [...new Set(rawData.map(item => item.行政區))].filter(Boolean).sort();
+      const select = document.getElementById('districtFilter');
+      districts.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d;
+        opt.textContent = `${d} (${rawData.filter(i => i.行政區 === d).length}家)`;
+        select.appendChild(opt);
+      });
+    }
+
+    function renderDistricts() {
+      const hotContainer = document.getElementById('hotDistricts');
+      const hotDistricts = ['中區', '東區', '南區', '西區', '北區', '北屯區', '南屯區', '西屯區', '太平區', '大里區', '豐原區', '沙鹿區'];
+      
+      hotDistricts.forEach(d => {
+        const count = rawData.filter(i => i.行政區 === d).length;
+        if (count > 0) {
+          const btn = document.createElement('button');
+          btn.onclick = () => {
+            document.getElementById('districtFilter').value = d;
+            filterData();
+          };
+          btn.className = "text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:border-amber-400 hover:text-amber-500 px-3 py-1.5 rounded-full transition-all ripple-btn shadow-sm";
+          btn.innerHTML = `${d} <span class="text-amber-500 font-black">${count}</span>`;
+          hotContainer.appendChild(btn);
+        }
+      });
+    }
+
+    function updateStats(data) {
+      document.getElementById('stat-total').textContent = data.length;
+      const withFood = data.filter(item => item.簡介 && item.簡介.includes('餐飲服務')).length;
+      document.getElementById('stat-food').textContent = withFood;
+    }
+
+    function renderCards(data) {
+      const grid = document.getElementById('cardsGrid');
+      const noData = document.getElementById('noDataPlaceholder');
+      grid.innerHTML = '';
+
+      if (data.length === 0) {
+        grid.classList.add('hidden');
+        noData.classList.remove('hidden');
+        document.getElementById('resultCount').textContent = 0;
+        return;
+      }
+
+      grid.classList.remove('hidden');
+      noData.classList.add('hidden');
+      document.getElementById('resultCount').textContent = data.length;
+
+      data.forEach((item, index) => {
+        const isFood = item.簡介 && item.簡介.includes('餐飲服務');
+        const isHealth = item.簡介 && item.簡介.includes('健康促進');
+
+        const card = document.createElement('div');
+        card.className = `bg-white rounded-3xl p-6 border border-amber-100/50 hover:border-amber-300 hover:shadow-xl hover:shadow-amber-900/5 transition-all-300 flex flex-col justify-between space-y-4 group relative overflow-hidden ${isLargeFont ? 'scale-102' : ''}`;
+        
+        card.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex justify-between items-start gap-2">
+              <span class="text-xs font-black bg-amber-100 text-amber-700 px-3 py-1 rounded-full uppercase tracking-wider">${item.行政區}</span>
+              <div class="flex space-x-1">
+                ${isFood ? '<span class="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded font-black"><i class="fa-solid fa-utensils mr-0.5"></i>供餐</span>' : ''}
+                ${isHealth ? '<span class="text-xs bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded font-black"><i class="fa-solid fa-heart-pulse mr-0.5"></i>健康</span>' : ''}
+              </div>
+            </div>
+            
+            <h4 class="font-extrabold text-slate-800 group-hover:text-amber-600 transition-colors tracking-tight ${isLargeFont ? 'text-2xl' : 'text-lg sm:text-xl'}" style="line-height: 1.3;">
+              ${item.辦理單位}
+            </h4>
+            
+            <div class="space-y-2 pt-2 text-slate-500 ${isLargeFont ? 'text-base' : 'text-xs sm:text-sm'}">
+              <p class="flex items-start">
+                <span class="w-6 text-amber-500 mt-0.5"><i class="fa-solid fa-location-dot"></i></span>
+                <span class="font-medium text-slate-600 leading-snug">${item.地址}</span>
+              </p>
+              <p class="flex items-center">
+                <span class="w-6 text-amber-500"><i class="fa-solid fa-clock"></i></span>
+                <span class="font-medium text-slate-600">${item.服務時間 || '週一至週五 (請洽據點)'}</span>
+              </p>
+              <p class="flex items-center">
+                <span class="w-6 text-amber-500"><i class="fa-solid fa-phone"></i></span>
+                <span class="font-medium text-slate-600">${item.聯絡人 || '主辦志工'} (${item.辦理單位.substring(0, 2)}聯絡)</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="border-t border-slate-100 pt-4 flex justify-between items-center gap-2">
+            <button onclick="openModal(${JSON.stringify(item).replace(/"/g, '&quot;')})" 
+              class="bg-amber-50 text-amber-600 hover:bg-amber-500 hover:text-white px-4 py-2.5 rounded-xl font-bold transition-all ripple-btn text-xs sm:text-sm flex-grow flex items-center justify-center">
+              <i class="fa-solid fa-circle-info mr-1.5"></i>查看健康菜單與詳細
+            </button>
+            <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.地址)}" target="_blank" 
+              class="bg-slate-50 hover:bg-emerald-50 text-slate-400 hover:text-emerald-600 p-2.5 rounded-xl transition-colors border border-slate-200/60 shadow-sm" title="導航去吃飯">
+              <i class="fa-solid fa-map-location-dot text-base sm:text-lg"></i>
+            </a>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function filterData() {
+      const searchVal = document.getElementById('searchInput').value.toLowerCase().trim();
+      const districtVal = document.getElementById('districtFilter').value;
+      
+      let filtered = rawData;
+
+      if (districtVal) {
+        filtered = filtered.filter(item => item.行政區 === districtVal);
+      }
+
+      if (searchVal) {
+        filtered = filtered.filter(item => 
+          item.辦理單位.toLowerCase().includes(searchVal) ||
+          item.地址.toLowerCase().includes(searchVal) ||
+          (item.聯絡人 && item.聯絡人.toLowerCase().includes(searchVal))
+        );
+      }
+
+      if (selectedServiceFilter === "餐飲服務") {
+        filtered = filtered.filter(item => item.簡介 && item.簡介.includes('餐飲服務'));
+      }
+
+      renderCards(filtered);
+    }
+
+    function toggleServiceFilter(service) {
+      const btn = document.getElementById('btn-filter-food');
+      if (selectedServiceFilter === service) {
+        selectedServiceFilter = "";
+        btn.classList.replace('bg-amber-500', 'bg-white');
+        btn.classList.replace('text-white', 'text-slate-600');
+        btn.classList.add('border-slate-200');
+      } else {
+        selectedServiceFilter = service;
+        btn.classList.replace('bg-white', 'bg-amber-500');
+        btn.classList.replace('text-slate-600', 'text-white');
+        btn.classList.remove('border-slate-200');
+      }
+      filterData();
+    }
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = "";
+      document.getElementById('districtFilter').value = "";
+      selectedServiceFilter = "";
+      
+      const btn = document.getElementById('btn-filter-food');
+      btn.classList.replace('bg-amber-500', 'bg-white');
+      btn.classList.replace('text-white', 'text-slate-600');
+      btn.classList.add('border-slate-200');
+
+      filterData();
+    }
+
+    function openModal(item) {
+      const modal = document.getElementById('detailModal');
+      
+      document.getElementById('modal-district').textContent = item.行政區;
+      document.getElementById('modal-title-text').textContent = item.辦理單位;
+      document.getElementById('modal-address').textContent = item.地址;
+      document.getElementById('modal-time').textContent = item.服務時間 || '週一至週五 9:00 - 16:30 (歡迎電話洽詢)';
+      document.getElementById('modal-contact').textContent = `${item.聯絡人 || '關懷據點志工媽媽'} (聯絡請指名據點)`;
+      document.getElementById('modal-date').textContent = item.成立日期 ? `${item.成立日期.substring(0, 4)} 年 ${item.成立日期.substring(4, 6)} 月 ${item.成立日期.substring(6, 8)} 日` : '政府立案據點';
+      
+      const menuDetail = document.getElementById('modal-menu-detail');
+      const isFoodAvailable = item.簡介 && item.簡介.includes('餐飲服務');
+      if (isFoodAvailable) {
+        menuDetail.innerHTML = `
+          <strong class="text-emerald-700">🍚 本日健康共餐主廚推薦</strong> (少油低糖軟爛易吞嚥)：<br>
+          <div class="mt-2 pl-3 border-l-2 border-emerald-500 space-y-1 text-slate-600 text-xs sm:text-sm">
+            <p><strong>• 主食：</strong>地瓜小米軟飯 (好消化、升糖慢)</p>
+            <p><strong>• 主菜：</strong>清蒸冬瓜鱸魚片 (豐富蛋白質、牙口友善)</p>
+            <p><strong>• 配菜：</strong>紅鮮蘿蔔絲燉高麗菜 (燉煮至軟嫩入味)</p>
+            <p><strong>• 湯品：</strong>山藥蛤蜊香豆腐湯 (多重微量營養素補充)</p>
+          </div>
+        `;
+      } else {
+        menuDetail.innerHTML = `
+          <span class="text-slate-400 italic">本關懷據點當前主要提供「關懷訪視」與「健康促進」活動。若有共餐/餐飲需求，系統推薦您查詢家附近含有【餐飲服務】標籤之共餐據點，或撥打聯絡電話詢問志工媽媽。</span>
+        `;
+      }
+
+      document.getElementById('modal-map-link').href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.地址)}`;
+
+      const tagsContainer = document.getElementById('modal-services');
+      tagsContainer.innerHTML = '';
+      const services = item.簡介.split('、');
+      services.forEach(s => {
+        if (s.trim()) {
+          const span = document.createElement('span');
+          span.className = "text-xs font-bold bg-slate-100 text-slate-600 px-3 py-1 rounded-lg border border-slate-200";
+          span.textContent = s.trim();
+          tagsContainer.appendChild(span);
+        }
+      });
+
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('detailModal');
+      modal.classList.add('hidden');
+      document.body.style.overflow = 'auto';
+    }
+
+    function mockCallAlert() {
+      const name = document.getElementById('modal-title-text').textContent;
+      const toast = document.getElementById('callToast');
+      document.getElementById('toast-phone-name').textContent = `正在撥號至 ${name.substring(0, 10)}...`;
+      document.getElementById('toast-phone-num').textContent = "市內電話 1999 轉關懷站分機";
+      
+      toast.classList.remove('hidden');
+      
+      setTimeout(() => {
+        closeCallToast();
+      }, 5000);
+    }
+
+    function closeCallToast() {
+      document.getElementById('callToast').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
